@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f8">
+    <title>Northstar Resume — Canadian Resume Builder</title>
+    <style>
+:root {
+  color-scheme: light;
+  --ink: #182b37;
+  --muted: #687780;
+  --line: #e4eaec;
+  --paper: #fff;
+  --canvas: #f5f7f8;
+  --teal: #136d67;
+  --teal-dark: #0e5752;
+  --teal-light: #eaf4f2;
+  --gold: #c77a30;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: var(--canvas); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+  height: 70px;
+  padding: 0 clamp(20px, 5.5vw, 88px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: Manrope, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -.7px; }
+.brand-mark { width: 28px; height: 28px; display: grid; place-items: center; color: white; background: var(--teal); border-radius: 8px 8px 8px 2px; font-size: 15px; }
+.brand-light { color: #89959b; font-weight: 500; }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.save-status { color: var(--muted); font-size: 12px; margin-right: 8px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 7px; font-weight: 600; transition: background .15s ease, border-color .15s ease; }
+.button-quiet { background: transparent; color: var(--muted); padding: 9px 10px; font-size: 12px; }
+.button-quiet:hover { background: var(--canvas); color: var(--ink); }
+.button-primary { padding: 10px 16px; color: white; background: var(--teal); box-shadow: 0 2px 4px #136d6720; font-size: 13px; }
+.button-primary:hover { background: var(--teal-dark); }
+.button-primary span { font-size: 16px; }
+
+main { max-width: 1500px; margin: auto; padding: 46px clamp(20px, 5.5vw, 88px) 50px; }
+.intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.eyebrow { margin: 0 0 8px; color: var(--teal); font-size: 10px; font-weight: 700; letter-spacing: 1.25px; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 9px; font: 800 clamp(28px, 3vw, 38px)/1.2 "Avenir Next", "Segoe UI", sans-serif; letter-spacing: -1.5px; }
+h1 span { color: var(--teal); }
+.intro-copy { margin-bottom: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.privacy-note { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; color: var(--muted); font-size: 11px; line-height: 1.6; white-space: nowrap; }
+.privacy-note strong { color: var(--ink); font-size: 12px; }
+.privacy-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; color: var(--teal); background: var(--teal-light); font-weight: 700; }
+
+.workspace { display: grid; grid-template-columns: minmax(380px, .91fr) minmax(440px, 1.09fr); gap: 22px; align-items: start; }
+.editor-panel, .preview-panel { min-width: 0; border: 1px solid var(--line); border-radius: 11px; background: white; box-shadow: 0 4px 18px #20323c08; }
+.editor-panel { padding: 23px 26px 22px; }
+.panel-heading, .preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-heading { padding-bottom: 19px; border-bottom: 1px solid var(--line); }
+h2 { margin: 0; font: 700 19px/1.3 "Avenir Next", "Segoe UI", sans-serif; letter-spacing: -.45px; }
+.section-count { padding: 5px 8px; border-radius: 20px; background: #f2f5f5; color: var(--muted); font-size: 10px; }
+.form-section { min-width: 0; margin: 0; padding: 20px 0; border: 0; border-bottom: 1px solid var(--line); }
+.form-section legend { float: left; width: 100%; margin: 0 0 5px; padding: 0; font-weight: 700; font-size: 13px; }
+.form-section legend + * { clear: both; }
+.number { display: inline-grid; place-items: center; width: 23px; height: 23px; margin-right: 7px; border-radius: 6px; color: var(--teal); background: var(--teal-light); font-size: 10px; }
+.section-help { margin: 0 0 14px 31px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 13px; }
+.field { display: grid; gap: 6px; margin-bottom: 12px; color: #344750; font-size: 11px; font-weight: 600; }
+.form-grid .field { margin-bottom: 0; }
+.field-wide { grid-column: 1 / -1; }
+.optional { margin-left: 3px; color: #929da2; font-size: 10px; font-weight: 400; }
+.field input, .field textarea, .field select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #dfe6e8; border-radius: 6px; outline: none; background: #fff; color: var(--ink); font-size: 12px; font-weight: 400; transition: border-color .15s ease, box-shadow .15s ease; }
+.field input, .field select { height: 37px; }
+.field textarea { min-height: 74px; resize: vertical; line-height: 1.55; }
+.field input::placeholder, .field textarea::placeholder { color: #aab4b9; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: #4c9992; box-shadow: 0 0 0 3px #136d6714; }
+.entry-list { display: grid; gap: 10px; margin: 0 0 10px; }
+.entry-card { padding: 13px; border: 1px solid #e5eaec; border-radius: 7px; background: #fbfcfc; }
+.entry-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: var(--ink); font-size: 11px; font-weight: 700; }
+.entry-card-head button { border: 0; padding: 3px 5px; color: #9a6060; background: transparent; font-size: 10px; }
+.entry-card-head button:hover { color: #b33636; text-decoration: underline; }
+.entry-card .form-grid { gap: 10px; }
+.entry-card .field { font-size: 10px; }
+.entry-card .field input, .entry-card .field textarea { font-size: 11px; }
+.button-add { padding: 7px 10px; color: var(--teal); border-color: #d3e4e1; background: white; font-size: 11px; }
+.button-add:hover { border-color: #9dc4bf; background: #f4f9f8; }
+.button-add span { font-size: 14px; }
+.canada-tip { display: flex; gap: 10px; margin: 17px 0 0; padding: 12px; border: 1px solid #f0e5d7; border-radius: 7px; color: #7a694f; background: #fdf9f3; font-size: 10px; line-height: 1.55; }
+.canada-tip > span:first-child { color: var(--gold); font-size: 13px; }
+.canada-tip strong { color: #574631; }
+.generate-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 17px; padding: 15px; border: 1px solid #dce9e7; border-radius: 8px; background: #f6faf9; }
+.generate-panel > div { display: grid; gap: 4px; }
+.generate-panel strong { color: var(--ink); font-size: 12px; }
+.generate-panel > div span { color: var(--muted); font-size: 10px; }
+.generate-panel .button { flex: none; }
+
+.preview-panel { position: sticky; top: 18px; overflow: hidden; background: #f0f3f3; }
+.preview-heading { min-height: 76px; padding: 14px 20px; background: white; border-bottom: 1px solid var(--line); }
+.preview-heading .eyebrow { margin-bottom: 5px; }
+.preview-heading h2 { font-size: 16px; }
+.live-indicator { display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px; border: 1px solid #dcebe8; border-radius: 20px; color: var(--teal); background: #f7fbfa; font-size: 9px; font-weight: 700; letter-spacing: .4px; }
+.live-indicator span { width: 6px; height: 6px; border-radius: 50%; background: #41a181; box-shadow: 0 0 0 3px #41a18120; }
+.paper-wrap { max-height: calc(100vh - 185px); min-height: 520px; overflow: auto; padding: 23px; }
+.resume-paper { width: 100%; max-width: 660px; min-height: 760px; margin: 0 auto; padding: 47px 48px; background: white; box-shadow: 0 3px 15px #26394112; color: #293b45; font: 400 10px/1.55 "Avenir Next", "Segoe UI", sans-serif; }
+.resume-header { padding-bottom: 17px; border-bottom: 2px solid var(--teal); }
+.resume-name { margin: 0 0 4px; color: #172e3b; font: 800 25px/1.2 "Avenir Next", "Segoe UI", sans-serif; letter-spacing: -.6px; overflow-wrap: anywhere; }
+.resume-headline { margin: 0 0 9px; color: var(--teal); font-size: 11px; font-weight: 600; }
+.resume-contact { display: flex; flex-wrap: wrap; gap: 3px 12px; color: #687880; font-size: 9px; overflow-wrap: anywhere; }
+.resume-contact a { color: inherit; text-decoration: none; }
+.resume-section { margin-top: 17px; }
+.resume-section h3 { margin: 0 0 7px; padding-bottom: 5px; border-bottom: 1px solid #e2e9e9; color: var(--teal); font: 700 10px "Avenir Next", "Segoe UI", sans-serif; letter-spacing: .8px; text-transform: uppercase; }
+.resume-section p { margin: 0; white-space: pre-line; }
+.resume-entry { margin: 0 0 11px; }
+.resume-entry:last-child { margin-bottom: 0; }
+.resume-entry-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.resume-entry-title { font-size: 10px; font-weight: 700; color: #263a44; }
+.resume-entry-dates { flex: none; color: #718087; font-size: 9px; }
+.resume-entry-subtitle { margin: 1px 0 3px !important; color: #65767e; font-size: 9px; font-style: italic; }
+.resume-entry ul { margin: 5px 0 0; padding-left: 14px; }
+.resume-entry li { padding-left: 2px; margin: 2px 0; }
+.skills-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.skill-chip { padding: 3px 7px; border-radius: 3px; color: #385c59; background: #eff5f4; font-size: 9px; }
+.preview-hint { margin: 0; padding: 12px 20px; border-top: 1px solid #e2e8e8; color: var(--muted); background: #f8fafa; font-size: 10px; text-align: center; }
+.preview-hint > span { margin-right: 5px; color: var(--teal); }
+.footer { display: flex; justify-content: space-between; max-width: 1500px; margin: 0 auto; padding: 0 clamp(20px, 5.5vw, 88px) 28px; color: #8a969a; font-size: 10px; }
+
+@media (max-width: 970px) {
+  main { padding-top: 35px; }
+  .workspace { grid-template-columns: minmax(330px, .9fr) minmax(350px, 1.1fr); gap: 14px; }
+  .editor-panel { padding: 20px; }
+  .paper-wrap { padding: 16px; }
+  .resume-paper { padding: 38px 34px; }
+  .save-status { display: none; }
+}
+@media (max-width: 760px) {
+  .topbar { height: 62px; padding: 0 17px; }
+  .topbar-actions { gap: 5px; }
+  .button-quiet { padding: 8px; }
+  .button-primary { padding: 9px 11px; font-size: 11px; }
+  main { padding: 31px 16px 35px; }
+  .intro { align-items: start; flex-direction: column; margin-bottom: 23px; }
+  .intro-copy { max-width: 540px; }
+  .privacy-note { display: none; }
+  .workspace { grid-template-columns: 1fr; }
+  .preview-panel { position: static; grid-row: 2; }
+  .paper-wrap { max-height: none; min-height: auto; padding: 16px; }
+  .resume-paper { min-height: 680px; padding: 35px 30px; }
+  .editor-panel { grid-row: 1; }
+  .footer { padding: 0 17px 20px; gap: 12px; font-size: 9px; }
+}
+@media (max-width: 440px) {
+  .brand { font-size: 15px; }
+  .brand-mark { width: 25px; height: 25px; }
+  .button-quiet { font-size: 10px; }
+  .button-primary { padding: 9px; }
+  .editor-panel { padding: 17px 15px; }
+  .form-grid { gap: 10px; }
+  .resume-paper { padding: 29px 22px; }
+  .generate-panel { align-items: stretch; flex-direction: column; }
+  .generate-panel .button { width: 100%; }
+  .footer span:last-child { text-align: right; }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  :root, body { background: white; }
+  body > :not(main),
+  main > :not(.workspace),
+  .workspace > :not(.preview-panel),
+  .preview-panel > :not(.paper-wrap) { display: none !important; }
+  body > main,
+  main > .workspace,
+  .workspace > .preview-panel,
+  .preview-panel > .paper-wrap { display: block !important; }
+  .topbar, main > .intro, .editor-panel, .preview-heading, .preview-hint, .footer { display: none !important; }
+  main { max-width: none; margin: 0; padding: 0; }
+  .workspace { display: block; }
+  .preview-panel { position: static; display: block; overflow: visible; border: 0; background: white; box-shadow: none; }
+  .paper-wrap { max-height: none; min-height: 0; overflow: visible; padding: 0; }
+  .resume-paper { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; font-size: 9.5pt; }
+  .resume-name { font-size: 23pt; }
+  .resume-section { margin-top: 12px; break-inside: auto; page-break-inside: auto; }
+  .resume-section h3 { break-after: avoid; page-break-after: avoid; }
+  .resume-entry { break-inside: avoid; page-break-inside: avoid; }
+  .resume-section h3 { color: #136d67 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Northstar Resume home">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span>northstar<span class="brand-light">resume</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="save-status" id="save-status" role="status" aria-live="polite">Draft stays in this browser</span>
+        <button class="button button-quiet" id="clear-draft" type="button">Clear draft</button>
+        <button class="button button-primary" id="print-resume" type="button">
+          <span aria-hidden="true">↓</span> Save as PDF
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+          <h1>A resume that feels like <span>you.</span></h1>
+          <p class="intro-copy">Build a clear, confident resume for the Canadian job market. Your changes appear in the preview as you type.</p>
+        </div>
+        <div class="privacy-note">
+          <span class="privacy-icon" aria-hidden="true">✓</span>
+          <span><strong>Private by design</strong><br>Your information stays on this device.</span>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="editor-panel" aria-labelledby="editor-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">STEP 1 · YOUR DETAILS</p>
+              <h2 id="editor-title">Build your resume</h2>
+            </div>
+            <span class="section-count" id="completion-count">0 of 4 sections</span>
+          </div>
+
+          <form id="resume-form" autocomplete="on">
+            <fieldset class="form-section">
+              <legend><span class="number">01</span> Contact information</legend>
+              <p class="section-help">Keep it professional and easy for employers to reach you.</p>
+              <div class="form-grid">
+                <label class="field field-wide">Full name
+                  <input name="name" data-field="name" autocomplete="name" placeholder="e.g. Alex Morgan">
+                </label>
+                <label class="field field-wide">Professional headline
+                  <input name="headline" data-field="headline" placeholder="e.g. Project Coordinator">
+                </label>
+                <label class="field">Email
+                  <input name="email" data-field="email" type="email" autocomplete="email" placeholder="alex@email.com">
+                </label>
+                <label class="field">Phone
+                  <input name="phone" data-field="phone" type="tel" autocomplete="tel" placeholder="(416) 555-0123">
+                </label>
+                <label class="field">City
+                  <input name="city" data-field="city" autocomplete="address-level2" placeholder="Toronto">
+                </label>
+                <label class="field">Province or territory
+                  <select name="province" data-field="province">
+                    <option value="">Select province / territory</option>
+                    <option>Alberta</option><option>British Columbia</option><option>Manitoba</option>
+                    <option>New Brunswick</option><option>Newfoundland and Labrador</option>
+                    <option>Northwest Territories</option><option>Nova Scotia</option><option>Nunavut</option>
+                    <option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option>
+                    <option>Saskatchewan</option><option>Yukon</option>
+                  </select>
+                </label>
+                <label class="field field-wide">LinkedIn or portfolio <span class="optional">optional</span>
+                  <input name="website" data-field="website" type="url" placeholder="linkedin.com/in/alexmorgan">
+                </label>
+                <label class="field field-wide">Location note <span class="optional">optional</span>
+                  <input name="locationNote" data-field="locationNote" placeholder="e.g. Open to relocation across Canada">
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend><span class="number">02</span> Professional summary</legend>
+              <p class="section-help">In 2–4 sentences, highlight your experience and the value you bring.</p>
+              <label class="field">Summary
+                <textarea name="summary" data-field="summary" rows="4" placeholder="Results-driven professional with experience in…"></textarea>
+              </label>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend><span class="number">03</span> Work experience</legend>
+              <p class="section-help">Start with your most recent role. Focus on accomplishments and results.</p>
+              <div id="experience-list" class="entry-list"></div>
+              <button class="button button-add" id="add-experience" type="button"><span aria-hidden="true">＋</span> Add experience</button>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend><span class="number">04</span> Education</legend>
+              <p class="section-help">Include relevant degrees, diplomas, and training.</p>
+              <div id="education-list" class="entry-list"></div>
+              <button class="button button-add" id="add-education" type="button"><span aria-hidden="true">＋</span> Add education</button>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend><span class="number">05</span> Skills &amp; extras</legend>
+              <p class="section-help">Separate each skill with a comma. Add certifications or languages if relevant.</p>
+              <label class="field">Skills
+                <textarea name="skills" data-field="skills" rows="3" placeholder="Project planning, Excel, stakeholder engagement"></textarea>
+              </label>
+              <label class="field">Selected projects <span class="optional">one project per line</span>
+                <textarea name="projects" data-field="projects" rows="4" placeholder="Project name: What you built and the impact"></textarea>
+              </label>
+              <label class="field">Certifications <span class="optional">optional</span>
+                <input name="certifications" data-field="certifications" placeholder="PMP, First Aid &amp; CPR">
+              </label>
+              <label class="field">Languages <span class="optional">optional</span>
+                <input name="languages" data-field="languages" placeholder="English (fluent), French (conversational)">
+              </label>
+            </fieldset>
+          </form>
+          <p class="canada-tip"><span aria-hidden="true">✳</span><span><strong>A Canadian resume tip</strong><br>Leave out your photo, age, marital status, and Social Insurance Number. They aren’t needed on a Canadian resume.</span></p>
+          <div class="generate-panel">
+            <div>
+              <strong>Ready to share your story?</strong>
+              <span>Generate a clean A4 resume PDF.</span>
+            </div>
+            <button class="button button-primary" id="generate-resume" type="button">Generate Resume <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <aside class="preview-panel" aria-labelledby="preview-title">
+          <div class="preview-heading">
+            <div>
+              <p class="eyebrow">STEP 2 · YOUR PREVIEW</p>
+              <h2 id="preview-title">Looking good.</h2>
+            </div>
+            <span class="live-indicator"><span></span> LIVE</span>
+          </div>
+          <div class="paper-wrap">
+            <article class="resume-paper" id="resume-preview" aria-label="Resume preview"></article>
+          </div>
+          <p class="preview-hint"><span aria-hidden="true">↗</span> Choose <strong>Save as PDF</strong> when you’re ready to download or print.</p>
+        </aside>
+      </div>
+    </main>
+    <footer class="footer"><span>Made for your next opportunity.</span><span>Canadian resume builder · Free, private, and yours</span></footer>
+    <script>
+const STORAGE_KEY = "northstar-resume-public-v1";
+
+const defaultDraft = () => blankDraft();
+
+const blankDraft = () => ({
+  name: "",
+  headline: "",
+  email: "",
+  phone: "",
+  city: "",
+  province: "",
+  website: "",
+  locationNote: "",
+  summary: "",
+  skills: "",
+  projects: "",
+  certifications: "",
+  languages: "",
+  experience: [],
+  education: []
+});
+
+const experienceFields = [
+  { key: "role", label: "Job title", placeholder: "e.g. Marketing Specialist" },
+  { key: "company", label: "Company", placeholder: "e.g. Acme Inc." },
+  { key: "location", label: "Location", placeholder: "e.g. Ottawa, ON" },
+  { key: "dates", label: "Dates", placeholder: "e.g. Jan 2022 – Present" },
+  { key: "achievements", label: "Key accomplishments", placeholder: "One accomplishment per line. Start with an action verb and include results where possible.", wide: true, multiline: true }
+];
+
+const educationFields = [
+  { key: "program", label: "Degree or program", placeholder: "e.g. Bachelor of Commerce" },
+  { key: "school", label: "School", placeholder: "e.g. University of Ottawa" },
+  { key: "location", label: "Location", placeholder: "e.g. Ottawa, ON" },
+  { key: "dates", label: "Dates", placeholder: "e.g. 2018 – 2022" },
+  { key: "details", label: "Relevant details", placeholder: "e.g. Honours, relevant coursework", wide: true }
+];
+
+const form = document.querySelector("#resume-form");
+const preview = document.querySelector("#resume-preview");
+const saveStatus = document.querySelector("#save-status");
+const completionCount = document.querySelector("#completion-count");
+let draft = loadDraft();
+let saveTimer;
+
+function loadDraft() {
+  const fresh = defaultDraft();
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return fresh;
+    saveStatus.textContent = "Draft loaded from this browser";
+    const parsed = JSON.parse(saved);
+    for (const key of Object.keys(fresh)) {
+      if (key === "experience" || key === "education") {
+        const fields = key === "experience" ? experienceFields : educationFields;
+        fresh[key] = Array.isArray(parsed[key])
+          ? parsed[key].filter((entry) => entry && typeof entry === "object").map((entry) =>
+            Object.fromEntries(fields.map(({ key: field }) => [field, typeof entry[field] === "string" ? entry[field] : ""])))
+          : [];
+      } else if (typeof parsed[key] === "string") {
+        fresh[key] = parsed[key];
+      }
+    }
+  } catch (error) {
+    console.error("Unable to read the saved resume draft.", error);
+    saveStatus.textContent = "Could not read saved draft";
+    return fresh;
+  }
+  return fresh;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function renderInputs(section, entries, fields) {
+  const container = document.querySelector(`#${section}-list`);
+  container.innerHTML = entries.map((entry, index) => `
+    <div class="entry-card">
+      <div class="entry-card-head">
+        <span>${section === "experience" ? `Position ${index + 1}` : `Education ${index + 1}`}</span>
+        <button type="button" data-remove="${section}" data-index="${index}" aria-label="Remove ${section === "experience" ? "position" : "education"} ${index + 1}">Remove</button>
+      </div>
+      <div class="form-grid">
+        ${fields.map((field) => `
+          <label class="field${field.wide ? " field-wide" : ""}">${field.label}
+            ${field.multiline
+              ? `<textarea rows="3" data-section="${section}" data-index="${index}" data-entry-field="${field.key}" placeholder="${field.placeholder}">${escapeHtml(entry[field.key])}</textarea>`
+              : `<input data-section="${section}" data-index="${index}" data-entry-field="${field.key}" value="${escapeHtml(entry[field.key])}" placeholder="${field.placeholder}">`}
+          </label>`).join("")}
+      </div>
+    </div>`).join("");
+}
+
+function renderForm() {
+  for (const [key, value] of Object.entries(draft)) {
+    if (typeof value !== "string") continue;
+    const field = form.elements.namedItem(key);
+    if (field) field.value = value;
+  }
+  renderInputs("experience", draft.experience, experienceFields);
+  renderInputs("education", draft.education, educationFields);
+  updateCompletion();
+}
+
+function text(value) {
+  return escapeHtml(value.trim());
+}
+
+function contactLink(value, kind) {
+  const safeText = text(value);
+  if (!safeText) return "";
+  const href = kind === "email" ? `mailto:${safeText}`
+    : kind === "phone" ? `tel:${safeText.replace(/[^\d+]/g, "")}`
+      : /^https?:\/\//i.test(value.trim()) ? value.trim() : `https://${value.trim()}`;
+  return `<a href="${escapeHtml(href)}">${safeText}</a>`;
+}
+
+function renderExperience(entry) {
+  const lines = entry.achievements.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const subtitle = [entry.company, entry.location].map(text).filter(Boolean).join(" · ");
+  return `<div class="resume-entry">
+    <div class="resume-entry-top"><span class="resume-entry-title">${text(entry.role) || "Job title"}</span><span class="resume-entry-dates">${text(entry.dates)}</span></div>
+    ${subtitle ? `<p class="resume-entry-subtitle">${subtitle}</p>` : ""}
+    ${lines.length ? `<ul>${lines.map((line) => `<li>${text(line)}</li>`).join("")}</ul>` : ""}
+  </div>`;
+}
+
+function renderEducation(entry) {
+  const subtitle = [entry.school, entry.location].map(text).filter(Boolean).join(" · ");
+  return `<div class="resume-entry">
+    <div class="resume-entry-top"><span class="resume-entry-title">${text(entry.program) || "Degree or program"}</span><span class="resume-entry-dates">${text(entry.dates)}</span></div>
+    ${subtitle ? `<p class="resume-entry-subtitle">${subtitle}</p>` : ""}
+    ${text(entry.details) ? `<p>${text(entry.details)}</p>` : ""}
+  </div>`;
+}
+
+function splitSkills(value) {
+  const skills = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    if (value[index] === "(") depth += 1;
+    else if (value[index] === ")") depth = Math.max(0, depth - 1);
+    else if (value[index] === "," && depth === 0) {
+      skills.push(value.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  skills.push(value.slice(start).trim());
+  return skills.filter(Boolean);
+}
+
+function renderPreview() {
+  const fullName = text(draft.name) || "Your Name";
+  const provinceCodes = {
+    Alberta: "AB", "British Columbia": "BC", Manitoba: "MB", "New Brunswick": "NB",
+    "Newfoundland and Labrador": "NL", "Northwest Territories": "NT", "Nova Scotia": "NS",
+    Nunavut: "NU", Ontario: "ON", "Prince Edward Island": "PE", Quebec: "QC",
+    Saskatchewan: "SK", Yukon: "YT"
+  };
+  const location = [text(draft.city), provinceCodes[draft.province] || text(draft.province)].filter(Boolean).join(", ");
+  const contact = [
+    [location, text(draft.locationNote)].filter(Boolean).join(" · "),
+    contactLink(draft.email, "email"),
+    contactLink(draft.phone, "phone"),
+    contactLink(draft.website, "website")
+  ].filter(Boolean);
+  const skills = splitSkills(draft.skills);
+  const projects = draft.projects.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const extraSections = [
+    ["Certifications", draft.certifications],
+    ["Languages", draft.languages]
+  ].filter(([, value]) => value.trim());
+
+  preview.innerHTML = `
+    <header class="resume-header">
+      <h2 class="resume-name">${fullName}</h2>
+      ${text(draft.headline) ? `<p class="resume-headline">${text(draft.headline)}</p>` : ""}
+      ${contact.length ? `<div class="resume-contact">${contact.map((item) => `<span>${item}</span>`).join("")}</div>` : ""}
+    </header>
+    ${draft.summary.trim() ? `<section class="resume-section"><h3>Professional Summary</h3><p>${text(draft.summary)}</p></section>` : ""}
+    ${skills.length ? `<section class="resume-section"><h3>Skills</h3><div class="skills-list">${skills.map((skill) => `<span class="skill-chip">${text(skill)}</span>`).join("")}</div></section>` : ""}
+    ${draft.experience.length ? `<section class="resume-section"><h3>Work Experience</h3>${draft.experience.map(renderExperience).join("")}</section>` : ""}
+    ${projects.length ? `<section class="resume-section"><h3>Selected Projects</h3>${projects.map(renderProject).join("")}</section>` : ""}
+    ${draft.education.length ? `<section class="resume-section"><h3>Education</h3>${draft.education.map(renderEducation).join("")}</section>` : ""}
+    ${extraSections.map(([heading, value]) => `<section class="resume-section"><h3>${heading}</h3><p>${text(value)}</p></section>`).join("")}
+  `;
+}
+
+function renderProject(project) {
+  const separator = project.indexOf(":");
+  const title = separator === -1 ? project : project.slice(0, separator).trim();
+  const details = separator === -1 ? "" : project.slice(separator + 1).trim();
+  return `<div class="resume-entry"><span class="resume-entry-title">${text(title)}</span>${details ? `<p>${text(details)}</p>` : ""}</div>`;
+}
+
+function updateCompletion() {
+  const sections = [
+    draft.name.trim() && draft.email.trim(),
+    draft.summary.trim(),
+    draft.experience.some((entry) => entry.role.trim() || entry.company.trim()),
+    draft.education.some((entry) => entry.program.trim() || entry.school.trim())
+  ];
+  const completed = sections.filter(Boolean).length;
+  completionCount.textContent = `${completed} of 4 sections`;
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    saveStatus.textContent = "Draft saved on this device";
+  } catch (error) {
+    console.error("Unable to save the resume draft.", error);
+    saveStatus.textContent = "Could not save draft";
+  }
+}
+
+function updateDraftFromInput(target) {
+  if (target.dataset.field) {
+    draft[target.dataset.field] = target.value;
+  } else if (target.dataset.section) {
+    const entries = draft[target.dataset.section];
+    const entry = entries[Number(target.dataset.index)];
+    if (entry) entry[target.dataset.entryField] = target.value;
+  }
+  renderPreview();
+  updateCompletion();
+  saveStatus.textContent = "Saving draft…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveDraft, 250);
+}
+
+window.addEventListener("pagehide", () => {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  saveDraft();
+});
+
+form.addEventListener("input", (event) => updateDraftFromInput(event.target));
+form.addEventListener("change", (event) => updateDraftFromInput(event.target));
+
+document.querySelector("#experience-list").addEventListener("click", handleRemove);
+document.querySelector("#education-list").addEventListener("click", handleRemove);
+
+function handleRemove(event) {
+  const button = event.target.closest("[data-remove]");
+  if (!button) return;
+  draft[button.dataset.remove].splice(Number(button.dataset.index), 1);
+  renderForm();
+  renderPreview();
+  saveDraft();
+}
+
+document.querySelector("#add-experience").addEventListener("click", () => {
+  draft.experience.push({ role: "", company: "", location: "", dates: "", achievements: "" });
+  renderInputs("experience", draft.experience, experienceFields);
+  renderPreview();
+  saveDraft();
+  document.querySelector("#experience-list input")?.focus();
+});
+
+document.querySelector("#add-education").addEventListener("click", () => {
+  draft.education.push({ program: "", school: "", location: "", dates: "", details: "" });
+  renderInputs("education", draft.education, educationFields);
+  renderPreview();
+  saveDraft();
+  document.querySelector("#education-list input")?.focus();
+});
+
+function generateResume() {
+  renderPreview();
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    saveStatus.textContent = "Allow pop-ups to generate your resume PDF";
+    return;
+  }
+
+  const styles = Array.from(document.styleSheets)
+    .map((sheet) => Array.from(sheet.cssRules).map((rule) => rule.cssText).join("\n"))
+    .join("\n");
+  const printDocument = `<!doctype html>
+    <html lang="en-CA">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Resume</title>
+        <style>${styles}</style>
+      </head>
+      <body>
+        <main>
+          <div class="workspace">
+            <aside class="preview-panel">
+              <div class="paper-wrap">${preview.outerHTML}</div>
+            </aside>
+          </div>
+        </main>
+      </body>
+    </html>`;
+
+  printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
+  printWindow.document.open();
+  printWindow.document.write(printDocument);
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+}
+
+document.querySelector("#print-resume").addEventListener("click", generateResume);
+document.querySelector("#generate-resume").addEventListener("click", generateResume);
+
+document.querySelector("#clear-draft").addEventListener("click", () => {
+  if (!window.confirm("Clear this resume and remove its saved draft from this browser?")) return;
+  clearTimeout(saveTimer);
+  draft = blankDraft();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    saveStatus.textContent = "Draft cleared";
+  } catch (error) {
+    console.error("Unable to clear the saved resume draft.", error);
+    saveStatus.textContent = "Could not clear saved draft";
+  }
+  renderForm();
+  renderPreview();
+});
+
+renderForm();
+renderPreview();
+
+    </script>
+  </body>
+</html>
